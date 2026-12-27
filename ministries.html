@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ministries | TWEA Online Family</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <h1>Ministries</h1>
+  <p class="lead">Find a place to serve and grow.</p>
+  <div id="list" class="grid"></div>
+</main>
+<script src="lib.js"></script>
+<script>
+renderLayout('ministries.html');
+(async () => {
+  const { data, error } = await sb.from('ministries')
+    .select('id,name,description,leader_name,image_url')
+    .eq('is_published', true)
+    .order('name');
+  const el = document.getElementById('list');
+  if (error) { el.innerHTML = '<p class="empty">Ministries could not be loaded.</p>'; return; }
+  el.innerHTML = (data || []).map(m => `
+    <div class="card">
+      ${m.image_url ? `<img src="${esc(m.image_url)}" alt="">` : ''}
+      <h3>${esc(m.name)}</h3>
+      ${m.leader_name ? `<div class="meta">Led by ${esc(m.leader_name)}</div>` : ''}
+      <div class="body">${esc(m.description || '')}</div>
+    </div>`).join('') || '<p class="empty">No ministries listed yet.</p>';
+})();
+</script>
+</body>
+</html>

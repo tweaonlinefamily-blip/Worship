@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Events | TWEA Online Family</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <h1>Events</h1>
+  <p class="lead">Upcoming gatherings and services.</p>
+  <div id="list" class="grid"></div>
+</main>
+<script src="lib.js"></script>
+<script>
+renderLayout('events.html');
+(async () => {
+  const { data, error } = await sb.from('events')
+    .select('id,title,description,venue,starts_at,ends_at,image_url')
+    .eq('is_published', true)
+    .gte('starts_at', new Date().toISOString())
+    .order('starts_at');
+  const el = document.getElementById('list');
+  if (error) { el.innerHTML = '<p class="empty">Events could not be loaded.</p>'; return; }
+  el.innerHTML = (data || []).map(e => `
+    <div class="card">
+      ${e.image_url ? `<img src="${esc(e.image_url)}" alt="">` : ''}
+      <h3>${esc(e.title)}</h3>
+      <div class="meta">${esc(fmtDate(e.starts_at))}${e.ends_at ? ' – ' + esc(fmtDate(e.ends_at)) : ''}</div>
+      ${e.venue ? `<div class="meta">${esc(e.venue)}</div>` : ''}
+      <div class="body">${esc(e.description || '')}</div>
+    </div>`).join('') || '<p class="empty">No upcoming events. Check back soon.</p>';
+})();
+</script>
+</body>
+</html>

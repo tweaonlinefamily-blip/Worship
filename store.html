@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Store | TWEA Online Family</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <h1>Store</h1>
+  <p class="lead">Browse what's available. Online checkout is not set up on this page yet.</p>
+  <div id="list" class="grid"></div>
+</main>
+<script src="lib.js"></script>
+<script>
+renderLayout('store.html');
+(async () => {
+  const { data, error } = await sb.from('products')
+    .select('id,name,description,price,category,image_url,stock_quantity')
+    .eq('is_published', true)
+    .order('name');
+  const el = document.getElementById('list');
+  if (error) { el.innerHTML = '<p class="empty">Products could not be loaded.</p>'; return; }
+  el.innerHTML = (data || []).map(p => `
+    <div class="card">
+      ${p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : ''}
+      <h3>${esc(p.name)}</h3>
+      ${p.category ? `<div class="meta">${esc(p.category)}</div>` : ''}
+      <div class="body">${esc(p.description || '')}</div>
+      <div class="price">${esc(fmtMoney(p.price))}</div>
+    </div>`).join('') || '<p class="empty">No products available.</p>';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Announcements | TWEA Online Family</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <h1>Announcements</h1>
+  <p class="lead">What's happening in our church family.</p>
+  <div id="list"></div>
+</main>
+<script src="lib.js"></script>
+<script>
+renderLayout('announcements.html');
+(async () => {
+  const nowIso = new Date().toISOString();
+  const { data, error } = await sb.from('announcements')
+    .select('id,title,message,priority,starts_at,ends_at')
+    .eq('is_published', true)
+    .lte('starts_at', nowIso)
+    .order('starts_at', { ascending: false });
+  const el = document.getElementById('list');
+  if (error) { el.innerHTML = '<p class="empty">Announcements could not be loaded.</p>'; return; }
+  // Hide announcements whose end time has passed.
+  const active = (data || []).filter(a => !a.ends_at || a.ends_at >= nowIso);
+  el.innerHTML = active.map(a => `
+    <div class="card" style="margin-bottom:16px;">
+      <h3>${esc(a.title)}</h3>
+      <div class="meta">${esc(fmtDate(a.starts_at))}${a.priority && a.priority !== 'normal' ? ' · ' + esc(a.priority) : ''}</div>
+      <div class="body">${esc(a.message)}</div>
+    </div>`).join('') || '<p class="empty">No announcements right now.</p>';
+})();
+</script>
+</body>
+</html>

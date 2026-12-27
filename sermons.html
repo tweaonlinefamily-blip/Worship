@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sermons | TWEA Online Family</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <h1>Sermons</h1>
+  <p class="lead">Recent messages you can watch or listen to.</p>
+  <div id="list" class="grid"></div>
+</main>
+<script src="lib.js"></script>
+<script>
+renderLayout('sermons.html');
+(async () => {
+  const { data, error } = await sb.from('sermons')
+    .select('id,title,preacher,scripture_reference,summary,video_url,audio_url,thumbnail_url,preached_at')
+    .eq('is_published', true)
+    .order('preached_at', { ascending: false });
+  const el = document.getElementById('list');
+  if (error) { el.innerHTML = '<p class="empty">Sermons could not be loaded.</p>'; return; }
+  el.innerHTML = (data || []).map(s => `
+    <div class="card">
+      ${s.thumbnail_url ? `<img src="${esc(s.thumbnail_url)}" alt="">` : ''}
+      <h3>${esc(s.title)}</h3>
+      <div class="meta">${esc(s.preacher || '')}${s.scripture_reference ? ' · ' + esc(s.scripture_reference) : ''}</div>
+      <div class="meta">${esc(fmtDay(s.preached_at))}</div>
+      <div class="body">${esc(s.summary || '')}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${s.video_url ? `<a class="btn" href="${esc(s.video_url)}" target="_blank" rel="noopener">Watch</a>` : ''}
+        ${s.audio_url ? `<a class="btn secondary" href="${esc(s.audio_url)}" target="_blank" rel="noopener">Listen</a>` : ''}
+      </div>
+    </div>`).join('') || '<p class="empty">No sermons yet.</p>';
+})();
+</script>
+</body>
+</html>
